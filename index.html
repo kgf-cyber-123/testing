@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad Stepper - 10 Ads</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body {
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .card {
+            background: #fff;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .counter { font-size: 15px; color: #555; margin-bottom: 12px; font-weight: 600; }
+        .counter span { color: #2563eb; }
+        .open-btn {
+            width: 100%;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .open-btn:hover { background: #1d4ed8; }
+        .skip-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            background: #94a3b8;
+            color: #fff;
+            cursor: not-allowed;
+        }
+        .skip-btn.ready {
+            background: #dc2626;
+            cursor: pointer;
+        }
+        .skip-btn.ready:hover { background: #b91c1c; }
+        .note { font-size: 13px; color: #64748b; margin-top: 14px; line-height: 1.5; }
+        .done { display: none; }
+        .done h2 { color: #16a34a; margin-bottom: 10px; }
+        .restart-btn {
+            margin-top: 16px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #16a34a;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="activeView">
+        <div class="counter">অ্যাড: <span id="stepNum">1</span> / 10</div>
+        <button class="open-btn" id="openAdBtn">অ্যাড ওপেন করুন</button>
+        <button class="skip-btn" id="skipBtn" disabled>অপেক্ষা করুন (5s)</button>
+        <p class="note">প্রথমে "অ্যাড ওপেন করুন"-এ ক্লিক করে অ্যাড দেখুন, তারপর টাইমার শেষ হলে Skip/Close চাপুন।</p>
+    </div>
+
+    <div class="done" id="doneView">
+        <h2>সম্পন্ন হয়েছে!</h2>
+        <p>আপনি ১০টি অ্যাড ধাপ শেষ করেছেন।</p>
+        <button class="restart-btn" onclick="resetFlow()">আবার শুরু করুন</button>
+    </div>
+</div>
+
+<script>
+    const adUrl = "https://auctionr.org/4/18569f5d8744c8842005506037f88783";
+    const totalAds = 10;
+    const waitSeconds = 5;
+
+    let currentStep = 1;
+    let countdown;
+
+    const stepNum = document.getElementById("stepNum");
+    const openAdBtn = document.getElementById("openAdBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const activeView = document.getElementById("activeView");
+    const doneView = document.getElementById("doneView");
+
+    function startTimer() {
+        clearInterval(countdown);
+        let left = waitSeconds;
+        skipBtn.disabled = true;
+        skipBtn.classList.remove("ready");
+        skipBtn.innerText = `অপেক্ষা করুন (${left}s)`;
+
+        countdown = setInterval(() => {
+            left--;
+            if (left > 0) {
+                skipBtn.innerText = `অপেক্ষা করুন (${left}s)`;
+            } else {
+                clearInterval(countdown);
+                skipBtn.disabled = false;
+                skipBtn.classList.add("ready");
+                skipBtn.innerText = currentStep === totalAds ? "Close ✖" : "Skip Ad ⏭";
+            }
+        }, 1000);
+    }
+
+    function loadStep() {
+        stepNum.innerText = currentStep;
+        startTimer();
+    }
+
+    openAdBtn.addEventListener("click", () => {
+        window.open(adUrl, "_blank", "noopener,noreferrer");
+    });
+
+    skipBtn.addEventListener("click", () => {
+        if (currentStep < totalAds) {
+            currentStep++;
+            loadStep();
+        } else {
+            clearInterval(countdown);
+            activeView.style.display = "none";
+            doneView.style.display = "block";
+        }
+    });
+
+    function resetFlow() {
+        currentStep = 1;
+        doneView.style.display = "none";
+        activeView.style.display = "block";
+        loadStep();
+    }
+
+    loadStep();
+</script>
+
+</body>
+</html>
