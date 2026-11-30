@@ -3,86 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ad Stepper - 10 Ads</title>
+    <title>Direct Ad Viewer - 10 Steps</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
         body {
-            background: #eef2f7;
+            background-color: #111827;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 16px;
+            padding: 10px;
         }
-        .card {
-            background: #fff;
+        .ad-box {
+            background: #ffffff;
             width: 100%;
-            max-width: 460px;
+            max-width: 550px;
             border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            text-align: center;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
         }
-        .counter { font-size: 15px; color: #555; margin-bottom: 12px; font-weight: 600; }
-        .counter span { color: #2563eb; }
-        .open-btn {
-            width: 100%;
-            padding: 13px;
-            font-size: 16px;
-            font-weight: 600;
-            border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: #fff;
-            cursor: pointer;
-            margin-bottom: 12px;
+        .header-bar {
+            background: #1f2937;
+            color: #ffffff;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        .open-btn:hover { background: #1d4ed8; }
-        .skip-btn {
-            width: 100%;
-            padding: 12px;
+        .counter {
             font-size: 15px;
             font-weight: 600;
+        }
+        .counter span {
+            color: #38bdf8;
+        }
+        .skip-btn {
+            background: #4b5563;
+            color: #d1d5db;
             border: none;
-            border-radius: 8px;
-            background: #94a3b8;
-            color: #fff;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
             cursor: not-allowed;
+            transition: 0.25s;
         }
         .skip-btn.ready {
-            background: #dc2626;
+            background: #ef4444;
+            color: #ffffff;
             cursor: pointer;
         }
-        .skip-btn.ready:hover { background: #b91c1c; }
-        .note { font-size: 13px; color: #64748b; margin-top: 14px; line-height: 1.5; }
-        .done { display: none; }
-        .done h2 { color: #16a34a; margin-bottom: 10px; }
-        .restart-btn {
-            margin-top: 16px;
-            padding: 10px 20px;
+        .skip-btn.ready:hover {
+            background: #dc2626;
+        }
+        .frame-area {
+            width: 100%;
+            height: 480px;
+            background: #f9fafb;
+            position: relative;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
             border: none;
-            border-radius: 8px;
+            display: block;
+        }
+        .done-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 480px;
+            text-align: center;
+            padding: 20px;
+        }
+        .done-screen h2 {
+            color: #16a34a;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+        .done-screen p {
+            color: #4b5563;
+            margin-bottom: 20px;
+        }
+        .restart-btn {
             background: #16a34a;
-            color: #fff;
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
             font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
             cursor: pointer;
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <div id="activeView">
-        <div class="counter">অ্যাড: <span id="stepNum">1</span> / 10</div>
-        <button class="open-btn" id="openAdBtn">অ্যাড ওপেন করুন</button>
+<div class="ad-box">
+    <div class="header-bar" id="headerBar">
+        <div class="counter">অ্যাড: <span id="adNum">1</span> / 10</div>
         <button class="skip-btn" id="skipBtn" disabled>অপেক্ষা করুন (5s)</button>
-        <p class="note">প্রথমে "অ্যাড ওপেন করুন"-এ ক্লিক করে অ্যাড দেখুন, তারপর টাইমার শেষ হলে Skip/Close চাপুন।</p>
     </div>
 
-    <div class="done" id="doneView">
+    <div class="frame-area" id="frameArea">
+        <iframe id="adFrame" src="https://auctionr.org/4/18569f5d8744c8842005506037f88783" allow="autoplay; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+
+    <div class="done-screen" id="doneScreen">
         <h2>সম্পন্ন হয়েছে!</h2>
-        <p>আপনি ১০টি অ্যাড ধাপ শেষ করেছেন।</p>
-        <button class="restart-btn" onclick="resetFlow()">আবার শুরু করুন</button>
+        <p>১০টি অ্যাড দেখা শেষ হয়েছে।</p>
+        <button class="restart-btn" onclick="restartAds()">আবার দেখুন</button>
     </div>
 </div>
 
@@ -91,63 +129,66 @@
     const totalAds = 10;
     const waitSeconds = 5;
 
-    let currentStep = 1;
-    let countdown;
+    let currentAd = 1;
+    let timer = null;
 
-    const stepNum = document.getElementById("stepNum");
-    const openAdBtn = document.getElementById("openAdBtn");
+    const adFrame = document.getElementById("adFrame");
+    const adNum = document.getElementById("adNum");
     const skipBtn = document.getElementById("skipBtn");
-    const activeView = document.getElementById("activeView");
-    const doneView = document.getElementById("doneView");
+    const frameArea = document.getElementById("frameArea");
+    const headerBar = document.getElementById("headerBar");
+    const doneScreen = document.getElementById("doneScreen");
 
-    function startTimer() {
-        clearInterval(countdown);
+    function startAd() {
+        adNum.innerText = currentAd;
+        
+        // মূল লিংকটি সরাসরি লোড হবে (কোনো বাড়তি প্যারামিটার ছাড়া)
+        adFrame.src = "about:blank";
+        setTimeout(() => {
+            adFrame.src = adUrl;
+        }, 100);
+
         let left = waitSeconds;
         skipBtn.disabled = true;
         skipBtn.classList.remove("ready");
         skipBtn.innerText = `অপেক্ষা করুন (${left}s)`;
 
-        countdown = setInterval(() => {
+        clearInterval(timer);
+        timer = setInterval(() => {
             left--;
             if (left > 0) {
                 skipBtn.innerText = `অপেক্ষা করুন (${left}s)`;
             } else {
-                clearInterval(countdown);
+                clearInterval(timer);
                 skipBtn.disabled = false;
                 skipBtn.classList.add("ready");
-                skipBtn.innerText = currentStep === totalAds ? "Close ✖" : "Skip Ad ⏭";
+                skipBtn.innerText = currentAd === totalAds ? "Close ✖" : "Skip Ad ⏭";
             }
         }, 1000);
     }
 
-    function loadStep() {
-        stepNum.innerText = currentStep;
-        startTimer();
-    }
-
-    openAdBtn.addEventListener("click", () => {
-        window.open(adUrl, "_blank", "noopener,noreferrer");
-    });
-
     skipBtn.addEventListener("click", () => {
-        if (currentStep < totalAds) {
-            currentStep++;
-            loadStep();
+        if (currentAd < totalAds) {
+            currentAd++;
+            startAd();
         } else {
-            clearInterval(countdown);
-            activeView.style.display = "none";
-            doneView.style.display = "block";
+            clearInterval(timer);
+            adFrame.src = "about:blank";
+            frameArea.style.display = "none";
+            headerBar.style.display = "none";
+            doneScreen.style.display = "flex";
         }
     });
 
-    function resetFlow() {
-        currentStep = 1;
-        doneView.style.display = "none";
-        activeView.style.display = "block";
-        loadStep();
+    function restartAds() {
+        currentAd = 1;
+        frameArea.style.display = "block";
+        headerBar.style.display = "flex";
+        doneScreen.style.display = "none";
+        startAd();
     }
 
-    loadStep();
+    window.onload = startAd;
 </script>
 
 </body>
